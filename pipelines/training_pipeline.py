@@ -33,7 +33,7 @@ _DATA_ARCHIVE = str(_PROJECT_ROOT / "data" / "archive.zip")
 
 @pipeline(
     model= Model(
-        name= "prices_predictor"
+        name= "price_predictor"
     ),
 )
 
