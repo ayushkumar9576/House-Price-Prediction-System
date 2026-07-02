@@ -6,7 +6,7 @@ seaborn>=0.13.2
 statsmodels>=0.14.2
 
 mlflow>=2.15.1
-zenml[server]>=0.64.0
+zenml[server]>=0.64.0,<0.97.0
 
 requests>=2.31.0
 rich>=13.7.1
