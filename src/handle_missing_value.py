@@ -3,6 +3,7 @@ STRATEGIES:
     1. DropMissingValuesStrategy   — Drops rows or columns that have too many NaNs.
     2. FillMissingValuesStrategy   — Fills NaNs using: mean, median, mode, or a constant value.
 """
+from __future__ import annotations
 import logging
 from abc import ABC, abstractmethod
 from typing import Any

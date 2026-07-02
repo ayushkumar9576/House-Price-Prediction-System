@@ -4,6 +4,7 @@ AVAILABLE STRATEGIES:
     2. IQROutlierDetection     — Flags rows outside 1.5× the interquartile range (Q1–Q3).
 """
 
+from __future__ import annotations
 import logging
 from abc import ABC, abstractmethod
 import matplotlib.pyplot as plt
