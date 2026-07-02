@@ -49,7 +49,9 @@ def run_main(stop_service: bool):
 
     model_deployer = MLFlowModelDeployer.get_active_model_deployer()
 
+    print("Going to run inference pipeline")
     inference_pipeline()
+    print("completed inference pipeline")
     print(
         "Now run \n "
         f"    mlflow ui --backend-store-uri {get_tracking_uri()}\n"
