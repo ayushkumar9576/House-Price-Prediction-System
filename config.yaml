@@ -6,7 +6,7 @@ settings:
       - mlflow
 
 model:
-  name: prices_predictor
+  name: price_predictor
   license: Apache 2.0
   description: Predictor of housing prices.
   tags: ["regression", "housing", "price_prediction"]

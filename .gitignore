@@ -2,3 +2,4 @@ Virtual
 __pycache__
 __init__.py
 .zen
+data/extracted_data
