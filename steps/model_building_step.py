@@ -17,17 +17,18 @@ from zenml import step, ArtifactConfig, Model
 from zenml.client import Client
 from zenml.enums import ArtifactType
 
+experiment_tracker = Client().active_stack.experiment_tracker
 logger = logging.getLogger(__name__)
-
-@step(
-    enable_cache=False,
-    model=Model(
-        name="price_predictor",
-        version=None,
-        license="Apache 2.0",
-        description="Price Prediction Model For House.",
-    ),
+  
+model=Model(
+    name="price_predictor",
+    version=None,
+    license="Apache 2.0",
+    description="Price Prediction Model For House.",
 )
+
+
+@step(enable_cache=False, experiment_tracker=experiment_tracker.name, model=model)
 def model_building_step(X_train: pd.DataFrame, y_train: pd.Series) -> Annotated[Pipeline, ArtifactConfig(name="sklearn_pipeline", artifact_type=ArtifactType.MODEL)]:
     experiment = Client().active_stack.experiment_tracker
     if experiment is None:

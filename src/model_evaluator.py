@@ -23,7 +23,7 @@ class RegressionModelEvaluationStrategy(ModelEvalutingStrategy):
 
         metrices = {"Mean Squared Error":mse, "R-Squared":r2}
 
-        logger.info("Evaluating metrics calculated.")
+        logger.info(f"Evaluating metrics calculated: {metrices}")
         return metrices
 
 
