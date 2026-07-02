@@ -1,29 +1,42 @@
 """
 PURPOSE:
-    Looks up the MLflow deployment service that was started by the deployment pipeline.
-    It queries ZenML's MLFlowModelDeployer to find a running prediction server matching
-    the given pipeline_name and step_name. Raises RuntimeError if no server is found.
+    Loads the trained sklearn pipeline from ZenML's Model Control Plane
+    for use in the inference pipeline.
+
+    NOTE: The old MLFlowModelDeployer.get_active_model_deployer() and
+    find_model_server() pattern is deprecated since ZenML 0.90.0.
+    This step loads the artifact directly from MCP — no deployer needed.
 """
 
+from __future__ import annotations
+
 import logging
-from zenml import step
-from zenml.integrations.mlflow.model_deployers import MLFlowModelDeployer
+from sklearn.pipeline import Pipeline
+from zenml import step, Model
 
 logger = logging.getLogger(__name__)
-    
+
+
 @step(enable_cache=False)
-def prediction_service_loader(pipeline_name: str, step_name: str):
-    logger.info("Getting the prediction service started by the deployment pipeline")
-    model_deployer = MLFlowModelDeployer.get_active_model_deployer()
+def prediction_service_loader(
+    model_name: str = "price_predictor",
+    version: str = "latest",
+) -> Pipeline:
+    logger.info(
+        f"Loading 'sklearn_pipeline' from MCP "
+        f"(model='{model_name}', version='{version}')"
+    )
 
-    existing_services = model_deployer.find_model_server(pipeline_name= pipeline_name, pipeline_step_name= step_name)
-
-    if not existing_services:
+    try:
+        mcp_model = Model(name=model_name, version=version)
+        sklearn_pipeline: Pipeline = mcp_model.load_artifact("sklearn_pipeline")
+    except Exception as e:
         raise RuntimeError(
-            f"No MLflow prediction service deployed by the "
-            f"{step_name} step in the {pipeline_name} "
-            f"pipeline is currently "
-            f"running."
-        )
+            f"Could not load 'sklearn_pipeline' from ZenML MCP "
+            f"(model='{model_name}', version='{version}'). "
+            f"Make sure the training pipeline has been run at least once. "
+            f"Original error: {e}"
+        ) from e
 
-    return existing_services[0]
+    logger.info("Model loaded successfully from Model Control Plane")
+    return sklearn_pipeline
