@@ -1,78 +1,51 @@
 """
 PURPOSE:
-    Command-line entry point for model deployment. Two modes:
+    Command-line entry point for model deployment
 
     Default (no flags):
-        1. Runs the continuous_deployment_pipeline (trains + deploys)
-        2. Runs the inference_pipeline (batch prediction test)
-        3. Prints the MLflow server URL and tracking URI
-
-    With --stop-service:
-        Stops the running MLflow prediction server daemon.
+        Runs continuous_deployment_pipeline (trains + registers model in MCP).
+        Prints MLflow UI command and model serving instructions.
+    With --run-inference:
+        Also runs the inference_pipeline to validate predictions.
 
     HOW TO RUN:
-    python run_deployment.py                  (or: make deploy)
-    python run_deployment.py --stop-service   (or: make stop-deploy)
+    python run_deployment.py
+    python run_deployment.py --run-inference
 """
 
 import click
 from pipelines.deployment_pipeline import continuous_deployment_pipeline, inference_pipeline
 from rich import print
 from zenml.integrations.mlflow.mlflow_utils import get_tracking_uri
-from zenml.integrations.mlflow.model_deployers.mlflow_model_deployer import MLFlowModelDeployer
 
 @click.command()
 @click.option(
-    "--stop-service",
+    "--run-inference",
     is_flag=True,
     default=False,
-    help="Stop the prediction service when done",
+    help="Also run the inference pipeline after training.",
 )
-def run_main(stop_service: bool):
-    model_name = "price_predictor"
-
-    if stop_service:
-        model_deployer = MLFlowModelDeployer.get_active_model_deployer()
-
-        existing_services = model_deployer.find_model_server(
-            pipeline_name="continuous_deployment_pipeline",
-            pipeline_step_name="mlflow_model_deployer_step",
-            model_name=model_name,
-            running=True,
-        )
-
-        if existing_services:
-            existing_services[0].stop(timeout=10)
-        return
+def run_main(run_inference: bool)-> None:
+    print("[bold green]Running continuous deployment pipeline (train + register)...[/bold green]")
     
     continuous_deployment_pipeline()
 
-    model_deployer = MLFlowModelDeployer.get_active_model_deployer()
+    tracking_uri = get_tracking_uri()
 
-    print("Going to run inference pipeline")
-    inference_pipeline()
-    print("completed inference pipeline")
     print(
-        "Now run \n "
-        f"    mlflow ui --backend-store-uri {get_tracking_uri()}\n"
-        "To inspect your experiment runs within the mlflow UI.\n"
-        "You can find your runs tracked within the `continuous_deployment_pipeline`"
-        " experiment. Here you'll also be able to compare runs."
+        "\n[bold]Training complete![/bold] The model is registered in ZenML MCP.\n\n"
+        "Inspect runs:\n"
+        f"    [cyan]mlflow ui --backend-store-uri '{tracking_uri}'[/cyan]\n\n"
+        "Serve the model:\n"
+        "    [cyan]mlflow models serve -m models:/price_predictor/latest -p 5001[/cyan]\n"
+        "    OR: [cyan]zenml pipeline deploy continuous_deployment_pipeline[/cyan]\n"
     )
 
-    service = model_deployer.find_model_server(
-        pipeline_name="continuous_deployment_pipeline",
-        pipeline_step_name="mlflow_model_deployer_step",
-    )
+    if run_inference:
+        print("[bold green]Running inference pipeline...[/bold green]")
+        inference_pipeline()
+        print("[bold green]Inference complete.[/bold green]")
 
-    if service[0]:
-        print(
-            f"The MLflow prediction server is running locally as a daemon "
-            f"process and accepts inference requests at:\n"
-            f"    {service[0].prediction_url}\n"
-            f"To stop the service, re-run the same command and supply the "
-            f"`--stop-service` argument."
-        )
 
 if __name__ == "__main__":
     run_main()
