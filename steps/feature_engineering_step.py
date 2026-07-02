@@ -4,6 +4,7 @@ PURPOSE:
     Delegates to src/feature_engineering.py (Strategy pattern).
 """
 
+from __future__ import annotations
 import logging
 import pandas as pd
 from zenml import step

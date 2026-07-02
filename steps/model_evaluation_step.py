@@ -4,6 +4,7 @@ PURPOSE:
     using MSE and R² metrics. Delegates metric computation to src/model_evaluator.py.
 """
 
+from __future__ import annotations
 import logging
 from typing import Tuple
 import pandas as pd

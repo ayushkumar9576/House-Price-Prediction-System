@@ -17,18 +17,9 @@ from zenml import step, ArtifactConfig, Model
 from zenml.client import Client
 from zenml.enums import ArtifactType
 
-experiment_tracker = Client().active_stack.experiment_tracker
 logger = logging.getLogger(__name__)
-  
-model=Model(
-    name="price_predictor",
-    version=None,
-    license="Apache 2.0",
-    description="Price Prediction Model For House.",
-)
 
-
-@step(enable_cache=False, experiment_tracker=experiment_tracker.name, model=model)
+@step(enable_cache=False, experiment_tracker="mlflow_tracker")
 def model_building_step(X_train: pd.DataFrame, y_train: pd.Series) -> Annotated[Pipeline, ArtifactConfig(name="sklearn_pipeline", artifact_type=ArtifactType.MODEL)]:
     experiment = Client().active_stack.experiment_tracker
     if experiment is None:
@@ -61,18 +52,11 @@ def model_building_step(X_train: pd.DataFrame, y_train: pd.Series) -> Annotated[
 
     pipeline = Pipeline(steps=[("preprocessor", preprocessor), ("model", LinearRegression())])
 
-    started_run = False
-    if not mlflow.active_run():
-        started_run = True
-        mlflow.start_run()
-    
+    mlflow.sklearn.autolog()
     try:
-        mlflow.sklearn.autolog()
-
         logger.info("Building and training the linear regression model")
         pipeline.fit(X_train, y_train)
         logger.info("Model Training Completion")
-
         if len(categorial_cols) > 0:
             onehot_encoder = (pipeline.named_steps["preprocessor"].transformers_[1][1].named_steps["onehot"])
             expected_columns = numerical_cols.tolist() + list(
@@ -81,13 +65,7 @@ def model_building_step(X_train: pd.DataFrame, y_train: pd.Series) -> Annotated[
         else:
             expected_columns = numerical_cols.tolist()
         logger.info(f"Model expects the following columns: {expected_columns}")
-
     except Exception as e:
         logger.error(f"Error during model training: {e}")
         raise
-    
-    finally:
-        if started_run:
-            mlflow.end_run()
-
     return pipeline
