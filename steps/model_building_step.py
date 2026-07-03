@@ -65,6 +65,22 @@ def model_building_step(X_train: pd.DataFrame, y_train: pd.Series) -> Annotated[
         else:
             expected_columns = numerical_cols.tolist()
         logger.info(f"Model expects the following columns: {expected_columns}")
+
+        # Register the model in MLflow's model registry so that
+        # `mlflow models serve -m models:/price_predictor/latest` works.
+        active_run = mlflow.active_run()
+        if active_run:
+            model_uri = f"runs:/{active_run.info.run_id}/model"
+            mlflow.register_model(model_uri=model_uri, name="price_predictor")
+            logger.info(
+                "Model registered in MLflow registry as 'price_predictor' "
+                "(run_id=%s)", active_run.info.run_id
+            )
+        else:
+            logger.warning(
+                "No active MLflow run found — skipping MLflow registry registration. "
+                "The model is still saved in ZenML MCP."
+            )
     except Exception as e:
         logger.error(f"Error during model training: {e}")
         raise

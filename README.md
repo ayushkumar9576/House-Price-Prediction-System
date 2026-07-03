@@ -264,19 +264,19 @@ Note: Requires the MLflow model server to be running first:
 
 ---
 
-## 📋 Pipeline Steps Reference
+## Pipeline Steps Reference
 
 ### Training Pipeline
 
 | # | Step | Input(s) | Output(s) | Key Behaviour |
 |---|------|----------|-----------|---------------|
-| ① | `data_ingestor_step` | `file_path: str` | `pd.DataFrame` | Detects file extension → `DataIngestorFactory` → `ZipDataIngestor.ingest()` → extracts ZIP, reads single CSV |
-| ② | `handle_missing_value_step` | `df: pd.DataFrame` | `pd.DataFrame` | `FillMissingValueStrategy(method="mean")` — fills numeric NaNs with column mean; categorical NaNs with mode |
-| ③ | `feature_engineering_step` | `df: pd.DataFrame`, `strategy: str = "log"`, `features: list[str]` | `pd.DataFrame` | `LogTransformation` → `np.log1p()` on `["Gr Liv Area", "SalePrice"]` to reduce right-skew |
-| ④ | `outlier_detection_step` | `df: pd.DataFrame` | `pd.DataFrame` | `ZScoreOutlierDetection(threshold=3.0)` → drops any row where a numeric feature's Z-score exceeds 3 |
-| ⑤ | `data_splitter_step` | `df: pd.DataFrame`, `target_columns: str = "SalePrice"` | `X_train, X_test, y_train, y_test` | `SimpleTrainTestSplit(test_size=0.2, random_state=42)` — reproducible 80/20 split |
-| ⑥ | `model_building_step` | `X_train: pd.DataFrame`, `y_train: pd.Series` | `sklearn.pipeline.Pipeline` | `ColumnTransformer` (mean imputer for numerics, most-frequent + OHE for categoricals) → `LinearRegression`; `mlflow.sklearn.autolog()` logs all params & metrics |
-| ⑦ | `model_evaluator_step` | `trained_model: Pipeline`, `X_test: pd.DataFrame`, `y_test: pd.Series` | `r2: float`, `mse: float` | `RegressionModelEvaluationStrategy` — computes `r2_score` + `mean_squared_error`, returns both as ZenML artifacts |
+| 1 | `data_ingestor_step` | `file_path: str` | `pd.DataFrame` | Detects file extension → `DataIngestorFactory` → `ZipDataIngestor.ingest()` → extracts ZIP, reads single CSV |
+| 2 | `handle_missing_value_step` | `df: pd.DataFrame` | `pd.DataFrame` | `FillMissingValueStrategy(method="mean")` — fills numeric NaNs with column mean; categorical NaNs with mode |
+| 3 | `feature_engineering_step` | `df: pd.DataFrame`, `strategy: str = "log"`, `features: list[str]` | `pd.DataFrame` | `LogTransformation` → `np.log1p()` on `["Gr Liv Area", "SalePrice"]` to reduce right-skew |
+| 4 | `outlier_detection_step` | `df: pd.DataFrame` | `pd.DataFrame` | `ZScoreOutlierDetection(threshold=3.0)` → drops any row where a numeric feature's Z-score exceeds 3 |
+| 5 | `data_splitter_step` | `df: pd.DataFrame`, `target_columns: str = "SalePrice"` | `X_train, X_test, y_train, y_test` | `SimpleTrainTestSplit(test_size=0.2, random_state=42)` — reproducible 80/20 split |
+| 6 | `model_building_step` | `X_train: pd.DataFrame`, `y_train: pd.Series` | `sklearn.pipeline.Pipeline` | `ColumnTransformer` (mean imputer for numerics, most-frequent + OHE for categoricals) → `LinearRegression`; `mlflow.sklearn.autolog()` logs all params & metrics |
+| 7 | `model_evaluator_step` | `trained_model: Pipeline`, `X_test: pd.DataFrame`, `y_test: pd.Series` | `r2: float`, `mse: float` | `RegressionModelEvaluationStrategy` — computes `r2_score` + `mean_squared_error`, returns both as ZenML artifacts |
 
 ---
 
@@ -284,7 +284,7 @@ Note: Requires the MLflow model server to be running first:
 
 | Pipeline | Step | Input(s) | Output(s) | Key Behaviour |
 |----------|------|----------|-----------|---------------|
-| `continuous_deployment_pipeline` | *(wraps `ml_pipeline`)* | — | Registered model in ZenML MCP | Runs all 7 training steps; model auto-registered under name `price_predictor` |
+| `continuous_deployment_pipeline` | `ml_pipeline` | — | Registered model in ZenML MCP | Runs all 7 training steps; model auto-registered under name `price_predictor` |
 | `inference_pipeline` | `dynamic_importer` | — | `str` (JSON) | Constructs a 2-row sample `DataFrame` with realistic Ames Housing features → serialises with `df.to_json(orient="split")` |
 | `inference_pipeline` | `predictor` | `input_data: str` | `np.ndarray` | `Model(name="price_predictor", version="latest").load_artifact("sklearn_pipeline")` → parses JSON → `pipeline.predict(df)` → returns predictions |
 

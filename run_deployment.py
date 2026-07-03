@@ -33,12 +33,16 @@ def run_main(run_inference: bool)-> None:
     tracking_uri = get_tracking_uri()
 
     print(
-        "\n[bold]Training complete![/bold] The model is registered in ZenML MCP.\n\n"
-        "Inspect runs:\n"
+        "\n[bold]Training complete![/bold] The model is registered in ZenML MCP and MLflow registry.\n\n"
+        "[bold]── Inspect runs in MLflow UI ──[/bold]\n"
         f"    [cyan]mlflow ui --backend-store-uri '{tracking_uri}'[/cyan]\n\n"
-        "Serve the model:\n"
-        "    [cyan]mlflow models serve -m models:/price_predictor/latest -p 5001[/cyan]\n"
-        "    OR: [cyan]zenml pipeline deploy continuous_deployment_pipeline[/cyan]\n"
+        "[bold]── Serve via MLflow HTTP (copy-paste this block) ──[/bold]\n"
+        f"    [cyan]$env:MLFLOW_TRACKING_URI = \"{tracking_uri}\"[/cyan]\n"
+        "    [cyan]mlflow models serve -m models:/price_predictor/latest -p 5001 --env-manager=local[/cyan]\n\n"
+        "[bold]── Then predict ──[/bold]\n"
+        "    [cyan]python sample_predict.py --mode http[/cyan]\n\n"
+        "[bold]── Or predict directly (no server needed) ──[/bold]\n"
+        "    [cyan]python sample_predict.py[/cyan]\n"
     )
 
     if run_inference:
