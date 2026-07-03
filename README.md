@@ -11,6 +11,7 @@ A **production-ready, end-to-end MLOps pipeline** for predicting House price tra
 
 ## Project Structure
 
+```
 House Price Prediction model/
 │
 ├── data/
@@ -50,10 +51,10 @@ House Price Prediction model/
 ├── Makefile                          ← Convenience targets (train, deploy, ui)
 ├── pyproject.toml ← Project metadata, build configuration, and tool settings
 └── Requirements.txt                  ← All Python dependencies
-
+```
 
 ## Architecture Overview
-
+```
                     ╔══════════════════════════════════╗ 
                     ║   data/archive.zip               ║ 
                     ║   Ames Housing Dataset           ║ 
@@ -140,6 +141,7 @@ House Price Prediction model/
 ║                              │  · Input feature summary table   │            ║
 ║                              └──────────────────────────────────┘            ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
+```
 
 ---
 
