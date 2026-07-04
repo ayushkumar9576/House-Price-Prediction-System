@@ -177,6 +177,10 @@ zenml integration install mlflow -y
 zenml experiment-tracker register mlflow_tracker --flavor=mlflow
 zenml stack register mlflow_stack -a default -o default -e mlflow_tracker
 zenml stack set mlflow_stack
+
+# Or(for Linux)
+
+make initialize
 ```
 
 ### 3. Train the model
@@ -210,11 +214,6 @@ make deploy
 ```
 Runs the continuous_deployment_pipeline — trains the model and registers it in the ZenML Model Control Plane (price_predictor). The terminal prints the MLflow serving command:
 
-```bash
-# Serve the registered model as a REST endpoint
-
-mlflow models serve -m models:/price_predictor/latest -p 5001
-```
 
 ### 6. Run Batch Inference
 
@@ -228,18 +227,49 @@ make inference
 # Runs the inference_pipeline — generates a sample batch via dynamic_importer, loads the latest registered model directly from the ZenML MCP, and prints predictions to the terminal. No external server required.
 ```
 
-### 7. Launch the Streamlit App
+### 7. Start Server and Send a Sample Prediction (CLI)
 
 ```bash
-make app
+python -c "from zenml.client import Client; print(Client().active_stack.experiment_tracker.get_tracking_uri())"
+# Get tracking Url
 
-# or(for Linux)
+$env:MLFLOW_TRACKING_URI = "tracking_url"
+# Run this with the tracking url printed above
 
-streamlit run app.py
+mlflow models serve -m "models:/price_predictor/latest" -p 5001 --env-manager=local
+# Start the server
+```
+
+For Sample prediction
+
+```bash
+# Mode 1 — ZenML MCP (default, no server needed):
+python sample_predict.py
+python sample_predict.py --mode zenml
+
+# Mode 2 — MLflow HTTP server (server must be running first):
+python sample_predict.py --mode http
+python sample_predict.py --mode http --url http://127.0.0.1:5001/invocations
+```
+
+
+### 8. Launch the Streamlit App
+
+```bash
+
+streamlit run streamlit_app.py
+
 ```
 Then open http://localhost:8501 to use the interactive property price predictor.
 
-### 8. Clean Up
+### 9. Fix Mlflow
+
+```bash
+python fix_mlflow.py --deleted --model --experiment
+```
+Run this if there is any error with experinment or models
+
+### 10. Clean Up
 
 ```bash
 python -c "import shutil, pathlib; [shutil.rmtree(p, ignore_errors=True) for p in pathlib.Path('.').rglob('__pycache__')]"
@@ -251,16 +281,6 @@ make clean
 ```
 Removes __pycache__, .zen, mlruns, mlartifacts, and extracted_data directories.
 
-### 9. Send a Sample Prediction (CLI)
-
-```bash
-# Send a single-record prediction request to the deployed MLflow model server
-python sample_predict.py
-
-# Target a custom server URL:
-python sample_predict.py --url http://127.0.0.1:5001/invocations
-```
-Note: Requires the MLflow model server to be running first:
 
 ---
 

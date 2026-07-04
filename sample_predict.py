@@ -17,7 +17,11 @@ TWO MODES
    POSTs to a running `mlflow models serve` process.
 
        # First start the server in another terminal:
-       #   mlflow models serve -m models:/price_predictor/latest -p 5001
+       tracking_uri = python -c "from zenml.client import Client; print(Client().active_stack.experiment_tracker.get_tracking_uri())"
+       $env:MLFLOW_TRACKING_URI = "{tracking_uri}"
+       mlflow models serve -m "models:/price_predictor/latest" -p 5001 --env-manager=local
+
+       # Then
        python sample_predict.py --mode http
        python sample_predict.py --mode http --url http://127.0.0.1:5001/invocations
 """

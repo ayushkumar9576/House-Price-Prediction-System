@@ -14,7 +14,27 @@ Usage:
 import argparse
 import sqlite3
 
-DB_PATH = r'C:\Users\hp\AppData\Roaming\zenml\local_stores\fc0c3846-7386-4d83-81df-e751635192f4\mlflow.db'
+
+def _resolve_db_path(override: str | None) -> str:
+    """Return the MLflow SQLite DB path.
+
+    Resolution order:
+      1. --db-path CLI argument (if provided)
+      2. ZenML active stack's MLflow tracking URI (automatic)
+    """
+    if override:
+        return override
+    try:
+        from zenml.integrations.mlflow.mlflow_utils import get_tracking_uri
+        uri = get_tracking_uri()          # e.g. "sqlite:////path/to/mlflow.db"
+        if uri.startswith("sqlite:///"):
+            return uri[len("sqlite:///"):]
+        raise ValueError(f"Tracking URI is not SQLite: {uri}")
+    except Exception as exc:
+        raise SystemExit(
+            f"Could not resolve MLflow DB path automatically: {exc}\n"
+            "Pass it manually with:  python fix_mlflow.py --db-path /path/to/mlflow.db"
+        )
 
 
 def get_tables(cursor):
@@ -157,6 +177,7 @@ def main():
     parser.add_argument("--deleted",    action="store_true", help="Hard delete soft-deleted experiments")
     parser.add_argument("--experiment", action="store_true", help="Hard delete all active experiments")
     parser.add_argument("--model",      action="store_true", help="Hard delete all registered models")
+    parser.add_argument("--db-path",    default=None,        help="Path to mlflow.db (auto-detected from ZenML if omitted)")
     args = parser.parse_args()
 
     if not any([args.list, args.deleted, args.experiment, args.model]):
@@ -164,7 +185,8 @@ def main():
         print("\nNo flag provided. Use --list, --deleted, --experiment, or --model.")
         return
 
-    conn = sqlite3.connect(DB_PATH)
+    db_path = _resolve_db_path(args.db_path)
+    conn = sqlite3.connect(db_path)
     cursor = conn.cursor()
     tables = get_tables(cursor)
 
