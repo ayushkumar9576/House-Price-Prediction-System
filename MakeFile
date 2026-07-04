@@ -18,11 +18,11 @@ install:
 	pip install -e .
 
 initialize:
-    zenml init
-    zenml integration install mlflow -y
-    zenml experiment-tracker register mlflow_tracker --flavor=mlflow
-    zenml stack register mlflow_stack -a default -o default -e mlflow_tracker
-    zenml stack set mlflow_stack
+	zenml init
+	zenml integration install mlflow -y
+	zenml experiment-tracker register mlflow_tracker --flavor=mlflow
+	zenml stack register mlflow_stack -a default -o default -e mlflow_tracker
+	zenml stack set mlflow_stack
 
 train:
 	python run_pipeline.py
@@ -32,13 +32,13 @@ deploy:
 	python run_deployment.py
 
 inference:
-    python run_deployment.py --run-inference
+	python run_deployment.py --run-inference
 
 
 app:
-	streamlit run app.py
+	streamlit run streamlit_app.py
 
 
 clean:
-    python -c "import shutil, pathlib; [shutil.rmtree(p, ignore_errors=True) for p in pathlib.Path('.').rglob('__pycache__')]"
-    python -c "import shutil; [shutil.rmtree(d, ignore_errors=True) for d in ['.zen', 'mlruns', 'mlartifacts', 'extracted_data']]"
+	python -c "import shutil, pathlib; [shutil.rmtree(p, ignore_errors=True) for p in pathlib.Path('.').rglob('__pycache__')]"
+	python -c "import shutil; [shutil.rmtree(d, ignore_errors=True) for d in ['.zen', 'mlruns', 'mlartifacts', 'extracted_data']]"
